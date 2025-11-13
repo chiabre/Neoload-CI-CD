@@ -69,12 +69,23 @@ jobs:
       script: |
         set -x
         neoload run \
+          --detached \
+          --return-0 \
           --name "Azure build $(Build.BuildNumber)" \
           --external-url "$(System.TeamFoundationCollectionUri)$(System.TeamProjectId)/_build/results?buildId=$(Build.BuildId)" \
           --external-url-label "AzureDevOps pipeline run" \
           --description "Performance test triggered by AzureDevOps pipeline | repo:$(Build.Repository.Name) | branch:$(Build.SourceBranchName) | build:$(Build.BuildNumber)" \
           ${{parameters.testId}}
 
+  - task: Bash@3
+    displayName: NeoLoadCLI fastfail
+    continueOnError: true
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -x
+        neoload fastfail --stop
+          
   - task: Bash@3
     displayName: NeoLoadCLI get test resuslts
     continueOnError: false
